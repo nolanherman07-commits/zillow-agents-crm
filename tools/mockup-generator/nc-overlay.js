@@ -135,7 +135,7 @@ function page(a) {
 function clear() { document.getElementById('ncr-ov')?.remove(); }
 async function show(a) {
   await assets(); clear();
-  const s = 0.8; if (innerWidth < 1152 || innerHeight < 720) throw new Error('viewport too small ' + innerWidth + 'x' + innerHeight);
+  const s = window.NCR_S || 0.8; if (innerWidth < Math.round(1440*s) || innerHeight < Math.round(900*s)) throw new Error('viewport too small ' + innerWidth + 'x' + innerHeight);
   const box = document.createElement('div'); box.id = 'ncr-ov';
   box.style.cssText = `position:fixed;left:0;top:0;width:${innerWidth}px;height:${innerHeight}px;background:#000;z-index:2147483647;overflow:hidden`;
   const f = document.createElement('iframe');
