@@ -127,6 +127,7 @@ async function show(a) {
 
 async function run(q, idx) {
   // q = [i, slug, team, market]
+  if (localStorage.ncrStop) { clear(); return 'STOPPED|' + q[0] + '|' + localStorage.ncrStop; }
   const done = JSON.parse(localStorage.ncrDone || '{}');
   await sleep(3000 + Math.random() * 1500);
   const p = await pull(q[1]);
