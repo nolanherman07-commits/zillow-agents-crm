@@ -22,7 +22,7 @@ const SOC = /(^|\.)(kw\.com|exprealty\.com|remax\.(com|net)|compass\.com|zillow\
 const dom = u => { u = String(u || '').toLowerCase().replace(/^https?:\/\//, '').split(/[/?#]/)[0]; const p = u.split('.'); return p.length >= 2 ? p.slice(-2).join('.') : ''; };
 
 
-const FIRMS = [["Keller Williams", "keller\\s*williams|\\bkw\\b", "#B40101", "#FFFFFF", "#E8474C", "#B40101"], ["RE/MAX", "re/?max", "#DC1C2E", "#FFFFFF", "#5B8DEF", "#003DA5"], ["Coldwell Banker", "coldwell", "#1F69FF", "#FFFFFF", "#6FA0FF", "#012169"], ["Compass", "compass", "#FFFFFF", "#000000", "#FFFFFF", "#000000"], ["eXp Realty", "\\bexp\\b|exp realty", "#19469D", "#FFFFFF", "#699ABD", "#19469D"], ["Better Homes and Gardens Real Estate", "better homes|bhgre", "#4C8C2B", "#FFFFFF", "#7BC24F", "#4C8C2B"], ["Century 21", "century\\s*21|\\bc21\\b", "#BEAF87", "#252526", "#BEAF87", "#252526"], ["Berkshire Hathaway HomeServices", "berkshire|bhhs", "#670038", "#FFFFFF", "#E7D9C3", "#670038"], ["Realty ONE Group", "realty one group", "#FFC72C", "#000000", "#FFC72C", "#000000"]];
+const FIRMS = [["DASH Carolina","\\bdash\\b","#5989B2","#FFFFFF","#8FB3D3","#3F6E96"],["Keller Williams", "keller\\s*williams|\\bkw\\b", "#B40101", "#FFFFFF", "#E8474C", "#B40101"], ["RE/MAX", "re/?max", "#DC1C2E", "#FFFFFF", "#5B8DEF", "#003DA5"], ["Coldwell Banker", "coldwell", "#1F69FF", "#FFFFFF", "#6FA0FF", "#012169"], ["Compass", "compass", "#FFFFFF", "#000000", "#FFFFFF", "#000000"], ["eXp Realty", "\\bexp\\b|exp realty", "#19469D", "#FFFFFF", "#699ABD", "#19469D"], ["Better Homes and Gardens Real Estate", "better homes|bhgre", "#4C8C2B", "#FFFFFF", "#7BC24F", "#4C8C2B"], ["Century 21", "century\\s*21|\\bc21\\b", "#BEAF87", "#252526", "#BEAF87", "#252526"], ["Berkshire Hathaway HomeServices", "berkshire|bhhs", "#670038", "#FFFFFF", "#E7D9C3", "#670038"], ["Realty ONE Group", "realty one group", "#FFC72C", "#000000", "#FFC72C", "#000000"]];
 const NEU = {"primary": "#1F3A5F", "text": "#FFFFFF", "highlight": "#9FB8D9", "dark": "#1F3A5F"};
 const hx = h => { h = h.replace('#',''); if (h.length===3) h = h.split('').map(c=>c+c).join(''); return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16)); };
 const toHex = a => '#' + a.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
@@ -186,6 +186,7 @@ async function scan(list, idx0) {
 }
 async function render(id) {
   const a = JSON.parse(localStorage['ncrA_' + id]);
+  const c2 = colorsFor([a.brok, a.team], null); if (c2.src === 'firm') a.col = c2;
   let v = {};
   if (a.photo && a.premium) v = await show(a); else clear();
   if (v.trunc) a.flags.push('name truncated');
