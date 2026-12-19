@@ -3,7 +3,7 @@ const RAW = 'https://raw.githubusercontent.com/nolanherman07-commits/zillow-agen
 let CSS = null, JS = null;
 const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const fixcase = s => { s = String(s || '').replace(/\s+/g, ' ').trim(); if (s === s.toUpperCase() || s === s.toLowerCase()) s = s.replace(/\w\S*/g, w => w[0].toUpperCase() + w.slice(1).toLowerCase()); return s; };
+const fixcase = s => { s = String(s || '').replace(/\s+/g, ' ').trim(); if (s === s.toUpperCase() || s === s.toLowerCase()) s = s.replace(/\w\S*/g, w => (w.length <= 3 && w === w.toUpperCase() && /[A-Z]/.test(w) && s.split(' ').length > 1) ? w : w[0].toUpperCase() + w.slice(1).toLowerCase()); return s; };
 function splitName(n) {
   n = fixcase(String(n).replace(/,.*$/, ''));
   n = n.replace(/\s+(Sr|Jr|ll|II|III)\.?$/, '').trim();
@@ -135,7 +135,7 @@ function page(a) {
 function clear() { document.getElementById('ncr-ov')?.remove(); }
 async function show(a) {
   await assets(); clear();
-  const s = Math.min(innerWidth / 1440, innerHeight / 900);
+  const s = 0.8; if (innerWidth < 1152 || innerHeight < 720) throw new Error('viewport too small ' + innerWidth + 'x' + innerHeight);
   const box = document.createElement('div'); box.id = 'ncr-ov';
   box.style.cssText = `position:fixed;left:0;top:0;width:${innerWidth}px;height:${innerHeight}px;background:#000;z-index:2147483647;overflow:hidden`;
   const f = document.createElement('iframe');
