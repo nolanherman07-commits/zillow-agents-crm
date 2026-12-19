@@ -39,12 +39,12 @@ function build(pp, q, idx) {
   if (/\band\b|&|\bteam\b|\bgroup\b/i.test(name)) flags.push('multi/team name');
   const [first, last] = splitName(name);
   const email = String(d.email || '').trim();
-  const cell = (term('Cell phone') || {}).lines?.[0] || (term('Broker phone') || {}).lines?.[0] || '';
+  const ph = d.phoneNumbers || {}; const cell = ph.cell || ph.business || ph.brokerage || (term('Cell phone') || {}).description || '';
   let brok = fixcase((term('Broker address') || {}).lines?.[0] || d.businessName || '');
   let team = fixcase(q[2] || '');
   if (!team || team.toLowerCase() === brok.toLowerCase() || team.toLowerCase() === name.toLowerCase() || team.toLowerCase() === (first + ' ' + last).toLowerCase()) team = '';
   if (!brok) brok = team || 'REALTOR®';
-  const photo = d.profileImageId && d.profilePhotoSrc && !/default|no-photo|placeholder/i.test(d.profilePhotoSrc) ? d.profilePhotoSrc : '';
+  const photo = /photos\.zillowstatic\.com\/(fp|h_)/.test(d.profilePhotoSrc || '') && !/default|no-photo|placeholder|anonymous/i.test(d.profilePhotoSrc) ? d.profilePhotoSrc : '';
   const rat = d.ratings || {}; let rc = +rat.count || 0; const ra = +rat.average || 0; if (rc && ra < 4.5) rc = 0;
   const sales = +((pp.pastSales || {}).total) || 0;
   const mk = String(q[3] || '').split(',').map(s => s.trim()).filter(Boolean);
