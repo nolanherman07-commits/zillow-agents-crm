@@ -1,4 +1,4 @@
-window.NCR = (() => {
+window.NCR_last = null; window.NCR = (() => {
 const RAW = 'https://raw.githubusercontent.com/nolanherman07-commits/zillow-agents-crm/main/tools/mockup-generator/base/';
 let CSS = null, JS = null;
 const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -85,7 +85,7 @@ function page(a) {
   const n = `${a.first} ${a.last}`, kb = a.team || a.brok;
   const plain = a.h1.replace(/<[^>]+>/g, '');
   const two = '<style>.trace-line{top:22%}.cta-card .cta-face img{object-position:center 4%}' + (plain.length > 18 ? '.hero h1{font-size:clamp(3rem,5.9vw,5.4rem)}' : '') + '</style>';
-  const SHOT = '<style>*,*::before,*::after{animation-delay:0s!important;animation-duration:.01s!important}.curtain,.scroll-cue,.cursor-glow{display:none!important}.reveal{opacity:1!important;transform:none!important}.split-words .w>span{transform:none!important;animation:none!important}html,body{overflow:hidden!important}::-webkit-scrollbar{display:none}</style>';
+  const SHOT = '<style>*,*::before,*::after{animation-delay:0s!important;animation-duration:.01s!important}.curtain,.scroll-cue,.cursor-glow{display:none!important}.reveal{opacity:1!important;transform:none!important}.split-words .w>span{transform:none!important;animation:none!important}html,body{overflow:hidden!important}.trace-line::after{animation:none!important;left:69%!important}::-webkit-scrollbar{display:none}</style>';
   const stat = ([v, l]) => `<li><b>${esc(v)}</b>${esc(l)}</li>`;
   const mq = a.tw.slice(0, 7); const marq = mq.map((t, i) => `<span>${i % 2 ? '<em>' + esc(t) + '</em>' : esc(t)}</span><i>✦</i>`).join('').repeat(2);
   return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><style>${CSS}</style>${two}${SHOT}</head><body>
@@ -114,7 +114,7 @@ async function show(a) {
   const box = document.createElement('div'); box.id = 'ncr-ov';
   box.style.cssText = `position:fixed;left:0;top:0;width:${innerWidth}px;height:${innerHeight}px;background:#000;z-index:2147483647;overflow:hidden`;
   const f = document.createElement('iframe');
-  f.style.cssText = `position:absolute;left:0;top:0;width:1440px;height:900px;border:0;transform:scale(${s});transform-origin:0 0;background:#fff`;
+  f.style.cssText = `position:absolute;left:0;top:0;width:1440px;height:900px;border:0;zoom:${s};background:#fff`;
   f.srcdoc = page(a); box.appendChild(f); document.body.appendChild(box);
   await new Promise(r => f.onload = r);
   const fd = f.contentDocument; await fd.fonts.ready;
@@ -131,7 +131,7 @@ async function run(q, idx) {
   await sleep(3000 + Math.random() * 1500);
   const p = await pull(q[1]);
   if (p.stop) { clear(); localStorage.ncrStop = p.stop; return 'STOP|' + q[0] + '|' + p.stop; }
-  const a = build(p.pp, q, idx);
+  const a = build(p.pp, q, idx); NCR_last = a;
   let v = {};
   if (a.photo) v = await show(a); else clear();
   if (v.trunc) a.flags.push('name truncated');
