@@ -167,5 +167,30 @@ async function run(q, idx) {
   localStorage.ncrCount = (+localStorage.ncrCount || 0) + 1;
   return line;
 }
-return { run, clear, build, pull, show, assets };
+
+async function scan(list, idx0) {
+  const out = [];
+  for (let k = 0; k < list.length; k++) {
+    const q = list[k];
+    if (localStorage.ncrStop) { out.push('STOPPED|' + localStorage.ncrStop); break; }
+    if (localStorage['ncrA_' + q[0]]) { const a = JSON.parse(localStorage['ncrA_' + q[0]]); out.push(q[0] + '|' + (a.premium ? 'P' : 'N') + '|' + (a.photo ? 'ph' : 'noph') + '|cached'); continue; }
+    await sleep(3000 + Math.random() * 1500);
+    const p = await pull(q[1]);
+    localStorage.ncrCount = (+localStorage.ncrCount || 0) + 1;
+    if (p.stop) { localStorage.ncrStop = p.stop; out.push('STOP|' + q[0] + '|' + p.stop); break; }
+    const a = build(p.pp, q, idx0 + k);
+    localStorage['ncrA_' + q[0]] = JSON.stringify(a);
+    out.push(q[0] + '|' + (a.premium ? 'P' : 'N') + '|' + (a.photo ? 'ph' : 'noph') + '|' + a.flags.join(';'));
+  }
+  return out.join('\n') + '\nreq=' + localStorage.ncrCount;
+}
+async function render(id) {
+  const a = JSON.parse(localStorage['ncrA_' + id]);
+  let v = {};
+  if (a.photo && a.premium) v = await show(a); else clear();
+  if (v.trunc) a.flags.push('name truncated');
+  if (a.photo && a.premium && !v.imgOk) a.flags.push('photo failed to load');
+  return [id, a.email, a.first, a.last, a.brok, a.ws, a.own.join(' '), a.tw[0], a.short, a.det, a.rc, a.ra, a.sales, a.flags.join(';'), v.w + 'x' + v.h, v.iw, a.col.firm].join('|');
+}
+return { run, clear, build, pull, show, assets, scan, render };
 })(); 'ok'
