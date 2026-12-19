@@ -21,6 +21,24 @@ async function assets() {
 const SOC = /(^|\.)(kw\.com|exprealty\.com|remax\.(com|net)|compass\.com|zillow\.com|linktr\.ee|facebook\.com|instagram\.com|century21\.com|c21\.com|bhhs\.com|coldwellbanker\.com|coldwellbankerhomes\.com|realtor\.com|homes\.com|linkedin\.com|youtube\.com|tiktok\.com|x\.com|twitter\.com|kwrealty\.com|kellerwilliams\.com|howardhanna\.com|allentate\.com|fonvillemorisey\.com|longandfoster\.com|redfin\.com|era\.com|sothebysrealty\.com|bit\.ly|pinterest\.com|threads\.net|movoto\.com|trulia\.com)$/i;
 const dom = u => { u = String(u || '').toLowerCase().replace(/^https?:\/\//, '').split(/[/?#]/)[0]; const p = u.split('.'); return p.length >= 2 ? p.slice(-2).join('.') : ''; };
 
+
+const FIRMS = [["Keller Williams", "keller\\s*williams|\\bkw\\b", "#B40101", "#FFFFFF", "#E8474C", "#B40101"], ["RE/MAX", "re/?max", "#DC1C2E", "#FFFFFF", "#5B8DEF", "#003DA5"], ["Coldwell Banker", "coldwell", "#1F69FF", "#FFFFFF", "#6FA0FF", "#012169"], ["Compass", "compass", "#FFFFFF", "#000000", "#FFFFFF", "#000000"], ["eXp Realty", "\\bexp\\b|exp realty", "#19469D", "#FFFFFF", "#699ABD", "#19469D"], ["Better Homes and Gardens Real Estate", "better homes|bhgre", "#4C8C2B", "#FFFFFF", "#7BC24F", "#4C8C2B"], ["Century 21", "century\\s*21|\\bc21\\b", "#BEAF87", "#252526", "#BEAF87", "#252526"], ["Berkshire Hathaway HomeServices", "berkshire|bhhs", "#670038", "#FFFFFF", "#E7D9C3", "#670038"], ["Realty ONE Group", "realty one group", "#FFC72C", "#000000", "#FFC72C", "#000000"]];
+const NEU = {"primary": "#1F3A5F", "text": "#FFFFFF", "highlight": "#9FB8D9", "dark": "#1F3A5F"};
+const hx = h => { h = h.replace('#',''); if (h.length===3) h = h.split('').map(c=>c+c).join(''); return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16)); };
+const toHex = a => '#' + a.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
+const lum = h => { const c = hx(h).map(v=>{v/=255; return v<=.03928? v/12.92 : Math.pow((v+.055)/1.055,2.4);}); return .2126*c[0]+.7152*c[1]+.0722*c[2]; };
+const mix = (h, w, t) => { const a = hx(h), b = hx(w); return toHex(a.map((v,i)=>v+(b[i]-v)*t)); };
+function colorsFor(names, brand) {
+  const txt = names.filter(Boolean).join(' | ');
+  for (const [k, re, P, T, H, D] of FIRMS) if (new RegExp(re, 'i').test(txt)) return { firm: k, P, T, H, D, src: 'firm' };
+  if (brand && /^#[0-9a-f]{6}$/i.test(brand) && !/^#(eff3f9|ffffff|000000|f4f4f4)$/i.test(brand)) {
+    const L = lum(brand); let H = brand; let t = 0; while (lum(H) < .30 && t < 1) { t += .1; H = mix(brand, '#ffffff', t); }
+    const D = L > .45 ? '#17161a' : brand;
+    return { firm: 'zillow-brand:' + brand, P: brand, T: L > .45 ? '#000000' : '#FFFFFF', H, D, src: 'zillow' };
+  }
+  return { firm: 'neutral', P: NEU.primary, T: NEU.text, H: NEU.highlight, D: NEU.dark, src: 'neutral' };
+}
+
 async function pull(slug) {
   const r = await fetch('/profile/' + slug, { credentials: 'include' });
   const h = await r.text();
@@ -75,20 +93,27 @@ function build(pp, q, idx) {
   else if (rc >= 1) { det = `your client reviews stood out.`; short = `your Zillow reviews`; }
   else if (team) { det = `saw that you're part of ${team}.`; short = team; }
   else { det = `saw that you're with ${brok}.`; short = brok; }
+  const gq = pp.graphQLData || {};
+  const premium = gq.isPremium === true;
+  const bc = ((gq.premiumAgentHeader || {}).businessCard || {});
+  const col = colorsFor([brok, (bc.companyInfo || {}).name, q[4] || ''], bc.brandColor);
+  if (!premium) flags.push('not Zillow Preferred');
   if (!photo) flags.push('no photo');
   if (!email) flags.push('no email');
   if (!cell) flags.push('no phone');
-  return { first, last, name, email, cell, brok, team, photo, rc, ra, sales, tw, ws, own, h1, sub, st, note, det, short, flags };
+  return { premium, col, first, last, name, email, cell, brok, team, photo, rc, ra, sales, tw, ws, own, h1, sub, st, note, det, short, flags };
 }
 
 function page(a) {
   const n = `${a.first} ${a.last}`, kb = a.team || a.brok;
   const plain = a.h1.replace(/<[^>]+>/g, '');
   const two = '<style>.trace-line{top:22%}.cta-card .cta-face img{object-position:center 4%}' + (plain.length > 18 ? '.hero h1{font-size:clamp(3rem,5.9vw,5.4rem)}' : '') + '</style>';
+  const c = a.col, rgb = hx(c.H).join(',');
+  const COL = `<style>:root{--accent:${c.P};--accent-soft:${c.H}}em{color:${c.H}}.nav-logo.wordmark em{color:${c.D}}.pill.solid,.nav-cta{background:${c.P}!important;border-color:${c.P}!important;color:${c.T}!important}.chip i{background:${c.H}}.cta-card .cta-note b{color:${c.H}}</style>`;
   const SHOT = '<style>*,*::before,*::after{animation-delay:0s!important;animation-duration:.01s!important}.curtain,.scroll-cue,.cursor-glow{display:none!important}.reveal{opacity:1!important;transform:none!important}.split-words .w>span{transform:none!important;animation:none!important}html,body{overflow:hidden!important}.trace-line::after{animation:none!important;left:69%!important}::-webkit-scrollbar{display:none}</style>';
   const stat = ([v, l]) => `<li><b>${esc(v)}</b>${esc(l)}</li>`;
   const mq = a.tw.slice(0, 7); const marq = mq.map((t, i) => `<span>${i % 2 ? '<em>' + esc(t) + '</em>' : esc(t)}</span><i>✦</i>`).join('').repeat(2);
-  return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><style>${CSS}</style>${two}${SHOT}</head><body>
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><style>${CSS.replace(/rgba\(247,141,45/g, 'rgba(' + rgb)}</style>${two}${COL}${SHOT}</head><body>
 <div class="curtain" aria-hidden="true"><span class="cur-name">${esc(n)}</span></div><div class="cursor-glow" aria-hidden="true"></div>
 <header class="nav-wrap"><nav class="nav-pill"><a href="#top" class="nav-logo wordmark">${esc(a.first)} <em>${esc(a.last)}</em></a><a href="#about">About</a><a href="#top">Buying?</a><a href="#top">Selling?</a><a href="#top">Relocating?</a><a href="#reviews">Reviews</a></nav><a href="#contact" class="nav-cta">Let's talk</a>
 <nav class="tabbar" aria-label="Pages"><a href="#about">About</a><a href="#top">Buying?</a><a href="#top">Selling?</a><a href="#reviews">Reviews</a><a href="#contact">Contact</a></nav></header>
@@ -134,10 +159,10 @@ async function run(q, idx) {
   if (p.stop) { clear(); localStorage.ncrStop = p.stop; return 'STOP|' + q[0] + '|' + p.stop; }
   const a = build(p.pp, q, idx); NCR_last = a;
   let v = {};
-  if (a.photo) v = await show(a); else clear();
+  if (a.photo && a.premium) v = await show(a); else clear();
   if (v.trunc) a.flags.push('name truncated');
   if (a.photo && !v.imgOk) a.flags.push('photo failed to load');
-  const line = [q[0], a.email, a.first, a.last, a.team ? a.brok : a.brok, a.ws, a.own.join(' '), a.tw[0], a.short, a.det, a.rc, a.ra, a.sales, a.flags.join(';'), v.w + 'x' + v.h, v.iw].join('|');
+  const line = [q[0], a.email, a.first, a.last, a.team ? a.brok : a.brok, a.ws, a.own.join(' '), a.tw[0], a.short, a.det, a.rc, a.ra, a.sales, a.flags.join(';'), v.w + 'x' + v.h, v.iw, a.col.firm].join('|');
   done[q[0]] = line; localStorage.ncrDone = JSON.stringify(done);
   localStorage.ncrCount = (+localStorage.ncrCount || 0) + 1;
   return line;
