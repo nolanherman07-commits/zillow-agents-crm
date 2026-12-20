@@ -1,0 +1,101 @@
+{
+ "_how": "primary = buttons/CTA background; text = text on primary; highlight = accent text/stars/dot on the dark hero; dark = accent on the white name pill. Firms not listed use the agent's own Zillow brand color (graphQLData.premiumAgentHeader.businessCard.brandColor) if set, else the neutral navy.",
+ "firms": [
+  {
+   "key": "Keller Williams",
+   "match": "keller\\s*williams|\\bkw\\b",
+   "primary": "#B40101",
+   "text": "#FFFFFF",
+   "highlight": "#E8474C",
+   "dark": "#B40101",
+   "source": "KW red/white"
+  },
+  {
+   "key": "RE/MAX",
+   "match": "re/?max",
+   "primary": "#DC1C2E",
+   "text": "#FFFFFF",
+   "highlight": "#5B8DEF",
+   "dark": "#003DA5",
+   "source": "RE/MAX red #DC1C2E, blue #003DA5"
+  },
+  {
+   "key": "Coldwell Banker",
+   "match": "coldwell",
+   "primary": "#1F69FF",
+   "text": "#FFFFFF",
+   "highlight": "#6FA0FF",
+   "dark": "#012169",
+   "source": "Coldwell Banker Blue #012169, Bright Blue #1F69FF"
+  },
+  {
+   "key": "Compass",
+   "match": "compass",
+   "primary": "#FFFFFF",
+   "text": "#000000",
+   "highlight": "#FFFFFF",
+   "dark": "#000000",
+   "source": "Compass black/white"
+  },
+  {
+   "key": "eXp Realty",
+   "match": "\\bexp\\b|exp realty",
+   "primary": "#19469D",
+   "text": "#FFFFFF",
+   "highlight": "#699ABD",
+   "dark": "#19469D",
+   "source": "eXp brand guidelines: Brand Blue #19469D, Light Blue #699ABD"
+  },
+  {
+   "key": "Better Homes and Gardens Real Estate",
+   "match": "better homes|bhgre",
+   "primary": "#4C8C2B",
+   "text": "#FFFFFF",
+   "highlight": "#7BC24F",
+   "dark": "#4C8C2B",
+   "source": "BHGRE green #4C8C2B"
+  },
+  {
+   "key": "Century 21",
+   "match": "century\\s*21|\\bc21\\b",
+   "primary": "#BEAF87",
+   "text": "#252526",
+   "highlight": "#BEAF87",
+   "dark": "#252526",
+   "source": "Century 21 Relentless Gold #BEAF87 / Obsessed Grey #252526"
+  },
+  {
+   "key": "Berkshire Hathaway HomeServices",
+   "match": "berkshire|bhhs",
+   "primary": "#670038",
+   "text": "#FFFFFF",
+   "highlight": "#E7D9C3",
+   "dark": "#670038",
+   "source": "BHHS cabernet #670038 / cream"
+  },
+  {
+   "key": "Realty ONE Group",
+   "match": "realty one",
+   "primary": "#FFC72C",
+   "text": "#000000",
+   "highlight": "#FFC72C",
+   "dark": "#000000",
+   "source": "Realty ONE Group yellow/black"
+  },
+  {
+   "key": "DASH Carolina",
+   "match": "\\bdash\\b",
+   "primary": "#5989B2",
+   "text": "#FFFFFF",
+   "highlight": "#8FB3D3",
+   "dark": "#3F6E96",
+   "source": "DASH Carolina's own Zillow business-card brand color #5989B2 (set by most DASH agents)"
+  }
+ ],
+ "neutral": {
+  "primary": "#1F3A5F",
+  "text": "#FFFFFF",
+  "highlight": "#9FB8D9",
+  "dark": "#1F3A5F"
+ }
+}
