@@ -67,7 +67,7 @@ function build(pp, q, idx) {
   const sales = +((pp.pastSales || {}).total) || 0;
   const mk = String(q[3] || '').split(',').map(s => s.trim()).filter(Boolean);
   const ST = q[5] || 'NC', DEF = q[6] || ['Raleigh', 'Cary', 'Wilmington'], stRe = new RegExp(', ' + ST + '$');
-  const sa = (pp.serviceAreas || []).map(x => String(x.text || '')).filter(t => stRe.test(t)).map(t => t.replace(stRe, ''));
+  const sa = (pp.serviceAreas || []).map(x => String(x.text || '')).filter(t => stRe.test(t)).map(t => t.replace(stRe, '').split(',')[0].trim());
   const tw = []; for (const t of mk.concat(sa, DEF)) if (t && !tw.includes(t)) tw.push(t);
   const links = ((term('Websites') || {}).links || []).map(l => dom(l.url)).filter(Boolean);
   const own = links.filter(x => !SOC.test(x));
