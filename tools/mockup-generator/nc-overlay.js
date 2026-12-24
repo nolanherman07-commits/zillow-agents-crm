@@ -22,7 +22,7 @@ const SOC = /(^|\.)(kw\.com|exprealty\.com|remax\.(com|net)|compass\.com|zillow\
 const dom = u => { u = String(u || '').toLowerCase().replace(/^https?:\/\//, '').split(/[/?#]/)[0]; const p = u.split('.'); return p.length >= 2 ? p.slice(-2).join('.') : ''; };
 
 
-const FIRMS = [["DASH Carolina","\\bdash\\b","#5989B2","#FFFFFF","#8FB3D3","#3F6E96"],["Keller Williams", "keller\\s*williams|\\bkw\\b", "#B40101", "#FFFFFF", "#E8474C", "#B40101"], ["RE/MAX", "re/?max", "#DC1C2E", "#FFFFFF", "#5B8DEF", "#003DA5"], ["Coldwell Banker", "coldwell", "#1F69FF", "#FFFFFF", "#6FA0FF", "#012169"], ["Compass", "compass", "#FFFFFF", "#000000", "#FFFFFF", "#000000"], ["eXp Realty", "\\bexp\\b|exp realty", "#19469D", "#FFFFFF", "#699ABD", "#19469D"], ["Better Homes and Gardens Real Estate", "better homes|bhgre", "#4C8C2B", "#FFFFFF", "#7BC24F", "#4C8C2B"], ["Century 21", "century\\s*21|\\bc21\\b", "#BEAF87", "#252526", "#BEAF87", "#252526"], ["Berkshire Hathaway HomeServices", "berkshire|bhhs", "#670038", "#FFFFFF", "#E7D9C3", "#670038"], ["Realty ONE Group", "realty one", "#FFC72C", "#000000", "#FFC72C", "#000000"]];
+const FIRMS = [["DASH Carolina", "\\bdash\\b", "#5989B2", "#FFFFFF", "#8FB3D3", "#3F6E96"], ["Keller Williams", "keller\\s*williams|\\bkw\\b", "#B40101", "#FFFFFF", "#E8474C", "#B40101"], ["RE/MAX", "re/?max", "#DC1C2E", "#FFFFFF", "#5B8DEF", "#003DA5"], ["Coldwell Banker", "coldwell", "#1F69FF", "#FFFFFF", "#6FA0FF", "#012169"], ["Compass", "compass", "#FFFFFF", "#000000", "#FFFFFF", "#000000"], ["eXp Realty", "\\bexp\\b|exp realty", "#19469D", "#FFFFFF", "#699ABD", "#19469D"], ["Better Homes and Gardens Real Estate", "better homes|bhgre", "#4C8C2B", "#FFFFFF", "#7BC24F", "#4C8C2B"], ["Century 21", "century\\s*21|\\bc21\\b", "#BEAF87", "#252526", "#BEAF87", "#252526"], ["Berkshire Hathaway HomeServices", "berkshire|bhhs", "#670038", "#FFFFFF", "#E7D9C3", "#670038"], ["Realty ONE Group", "realty one", "#FFC72C", "#000000", "#FFC72C", "#000000"], ["Crye-Leike", "crye[- ]?leike", "#C8102E", "#FFFFFF", "#F06A75", "#C8102E"], ["Sotheby's International Realty", "sotheby", "#002349", "#FFFFFF", "#C29B40", "#002349"], ["Engel & Völkers", "engel\\s*(&|and)\\s*v", "#E4002B", "#FFFFFF", "#FF6B7F", "#000000"], ["Weichert", "weichert", "#FFD100", "#000000", "#FFD100", "#000000"], ["Redfin", "redfin", "#A02021", "#FFFFFF", "#E5676B", "#A02021"], ["Howard Hanna", "howard hanna|allen tate", "#00703C", "#FFFFFF", "#FFC72C", "#00703C"], ["Corcoran", "corcoran", "#FFFFFF", "#000000", "#FFFFFF", "#000000"]];
 const NEU = {"primary": "#1F3A5F", "text": "#FFFFFF", "highlight": "#9FB8D9", "dark": "#1F3A5F"};
 const hx = h => { h = h.replace('#',''); if (h.length===3) h = h.split('').map(c=>c+c).join(''); return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16)); };
 const toHex = a => '#' + a.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
@@ -66,8 +66,9 @@ function build(pp, q, idx) {
   const rat = d.ratings || {}; let rc = +rat.count || 0; const ra = +rat.average || 0; if (rc && ra < 4.5) rc = 0;
   const sales = +((pp.pastSales || {}).total) || 0;
   const mk = String(q[3] || '').split(',').map(s => s.trim()).filter(Boolean);
-  const sa = (pp.serviceAreas || []).map(x => String(x.text || '')).filter(t => /, NC$/.test(t)).map(t => t.replace(/, NC$/, ''));
-  const tw = []; for (const t of mk.concat(sa, ['Raleigh', 'Cary', 'Wilmington'])) if (t && !tw.includes(t)) tw.push(t);
+  const ST = q[5] || 'NC', DEF = q[6] || ['Raleigh', 'Cary', 'Wilmington'], stRe = new RegExp(', ' + ST + '$');
+  const sa = (pp.serviceAreas || []).map(x => String(x.text || '')).filter(t => stRe.test(t)).map(t => t.replace(stRe, ''));
+  const tw = []; for (const t of mk.concat(sa, DEF)) if (t && !tw.includes(t)) tw.push(t);
   const links = ((term('Websites') || {}).links || []).map(l => dom(l.url)).filter(Boolean);
   const own = links.filter(x => !SOC.test(x));
   const ws = !links.length ? 'No website' : own.length ? 'Has own site' : 'Team/brokerage site only';
@@ -83,7 +84,7 @@ function build(pp, q, idx) {
   if (rc > 0) st.push([String(rc), 'Zillow reviews'], [ra.toFixed(1) + '★', 'average rating']);
   if (sales >= 5) st.push([sales >= 100 ? rd(sales) + '+' : String(sales), 'homes sold']);
   if (sa.length >= 2) st.push([String(sa.length), 'areas served']);
-  st.push(['NC', 'licensed REALTOR®'], [tw[0], 'home base'], ['Buyers', '& sellers']); st = st.slice(0, 3);
+  st.push([ST, 'licensed REALTOR®'], [tw[0], 'home base'], ['Buyers', '& sellers']); st = st.slice(0, 3);
   const note = rc ? `${ra.toFixed(1)} on Zillow · ${rc} reviews` : `REALTOR® · ${team || brok}`.slice(0, 60);
   // email detail
   let det, short;
@@ -193,5 +194,36 @@ async function render(id) {
   if (a.photo && a.premium && !v.imgOk) a.flags.push('photo failed to load');
   return [id, a.email, a.first, a.last, a.brok, a.ws, a.own.join(' '), a.tw[0], a.short, a.det, a.rc, a.ra, a.sales, a.flags.join(';'), v.w + 'x' + v.h, v.iw, a.col.firm].join('|');
 }
-return { run, clear, build, pull, show, assets, scan, render };
+// Background scan (poll window.NCR_bg / localStorage): list = [[key, slug, team, market, extra, ST, DEF], ...]
+// Hard cap by localStorage[capKey] (running count of Zillow profile requests for the day).
+function scanBg(list, pre, capKey, cap) {
+  window.NCR_bg = { state: 'run', i: 0, n: list.length, last: '' };
+  (async () => {
+    for (let k = 0; k < list.length; k++) {
+      const q = list[k]; NCR_bg.i = k;
+      if (localStorage.ncrStopDay) { NCR_bg.state = 'STOPPED ' + localStorage.ncrStopDay; return; }
+      if (localStorage[pre + q[0]]) continue;
+      if ((+localStorage[capKey] || 0) >= cap) { NCR_bg.state = 'CAP'; return; }
+      await sleep(3000 + Math.random() * 1500);
+      localStorage[capKey] = (+localStorage[capKey] || 0) + 1;
+      let p; try { p = await pull(q[1]); } catch (e) { p = { stop: 'fetch error ' + e.message }; }
+      if (p.stop === 'HTTP 404') { localStorage[pre + q[0]] = JSON.stringify({ gone: true, premium: false, flags: ['profile not found (404)'] }); NCR_bg.last = q[0] + ' 404'; continue; }
+      if (p.stop) { localStorage.ncrStopDay = new Date().toISOString().slice(0, 10) + ' ' + p.stop + ' at ' + q[0]; NCR_bg.state = 'STOP ' + p.stop; return; }
+      const a = build(p.pp, q, k);
+      localStorage[pre + q[0]] = JSON.stringify(a);
+      NCR_bg.last = q[0] + (a.premium ? ' P' : ' N');
+    }
+    NCR_bg.i = list.length; NCR_bg.state = 'done';
+  })();
+  return 'started ' + list.length;
+}
+async function renderKey(pre, key) {
+  const a = JSON.parse(localStorage[pre + key]);
+  const c2 = colorsFor([a.brok, a.team], null); if (c2.src === 'firm') a.col = c2;
+  let v = {};
+  if (a.photo && a.premium) v = await show(a); else clear();
+  const f = []; if (v.trunc) f.push('name truncated'); if (a.photo && a.premium && !v.imgOk) f.push('photo failed');
+  return [key, a.first, a.last, a.brok, a.tw[0], a.rc, a.ra, a.sales, a.col.firm, (v.w || 0) + 'x' + (v.h || 0), 'img' + (v.iw || 0), f.join(';')].join('|');
+}
+return { run, clear, build, pull, show, assets, scan, render, scanBg, renderKey, colorsFor };
 })(); 'ok'

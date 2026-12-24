@@ -90,6 +90,69 @@
    "highlight": "#8FB3D3",
    "dark": "#3F6E96",
    "source": "DASH Carolina's own Zillow business-card brand color #5989B2 (set by most DASH agents)"
+  },
+  {
+   "key": "Crye-Leike",
+   "match": "crye[- ]?leike",
+   "primary": "#C8102E",
+   "text": "#FFFFFF",
+   "highlight": "#F06A75",
+   "dark": "#C8102E",
+   "source": "Crye-Leike red/white logo"
+  },
+  {
+   "key": "Sotheby's International Realty",
+   "match": "sotheby",
+   "primary": "#002349",
+   "text": "#FFFFFF",
+   "highlight": "#C29B40",
+   "dark": "#002349",
+   "source": "Sotheby's International Realty blue #002349 / gold #C29B40"
+  },
+  {
+   "key": "Engel & Völkers",
+   "match": "engel\\s*(&|and)\\s*v",
+   "primary": "#E4002B",
+   "text": "#FFFFFF",
+   "highlight": "#FF6B7F",
+   "dark": "#000000",
+   "source": "Engel & Völkers red/black/white"
+  },
+  {
+   "key": "Weichert",
+   "match": "weichert",
+   "primary": "#FFD100",
+   "text": "#000000",
+   "highlight": "#FFD100",
+   "dark": "#000000",
+   "source": "Weichert yellow/black"
+  },
+  {
+   "key": "Redfin",
+   "match": "redfin",
+   "primary": "#A02021",
+   "text": "#FFFFFF",
+   "highlight": "#E5676B",
+   "dark": "#A02021",
+   "source": "Redfin red #A02021"
+  },
+  {
+   "key": "Howard Hanna",
+   "match": "howard hanna|allen tate",
+   "primary": "#00703C",
+   "text": "#FFFFFF",
+   "highlight": "#FFC72C",
+   "dark": "#00703C",
+   "source": "Howard Hanna green/gold (Allen Tate is a Howard Hanna company)"
+  },
+  {
+   "key": "Corcoran",
+   "match": "corcoran",
+   "primary": "#FFFFFF",
+   "text": "#000000",
+   "highlight": "#FFFFFF",
+   "dark": "#000000",
+   "source": "Corcoran black/white"
   }
  ],
  "neutral": {
