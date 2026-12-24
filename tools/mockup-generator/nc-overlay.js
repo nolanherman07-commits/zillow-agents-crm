@@ -81,11 +81,11 @@ function build(pp, q, idx) {
   const area = `${tw[0]}, ${tw[1]} and ${tw[2]}`;
   let sub = sales >= 10 ? `${sales.toLocaleString()} closed sales, helping buyers and sellers across ${area}.` : team ? `Part of ${team}, helping buyers and sellers across ${area}.` : `Helping buyers and sellers across ${area}.`;
   let st = [];
-  if (rc > 0) st.push([String(rc), 'Zillow reviews'], [ra.toFixed(1) + '★', 'average rating']);
+  if (rc > 0) st.push([String(rc), rc === 1 ? 'Zillow review' : 'Zillow reviews'], [ra.toFixed(1) + '★', 'average rating']);
   if (sales >= 5) st.push([sales >= 100 ? rd(sales) + '+' : String(sales), 'homes sold']);
   if (sa.length >= 2) st.push([String(sa.length), 'areas served']);
   st.push([ST, 'licensed REALTOR®'], [tw[0], 'home base'], ['Buyers', '& sellers']); st = st.slice(0, 3);
-  const note = rc ? `${ra.toFixed(1)} on Zillow · ${rc} reviews` : `REALTOR® · ${team || brok}`.slice(0, 60);
+  const note = rc ? `${ra.toFixed(1)} on Zillow · ${rc} review${rc === 1 ? '' : 's'}` : `REALTOR® · ${team || brok}`.slice(0, 60);
   // email detail
   let det, short;
   if (rc >= 10 && ra === 5) { det = `your ${rc} five-star reviews stood out.`; short = `${rc} five-star reviews`; }
