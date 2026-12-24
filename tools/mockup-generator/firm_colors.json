@@ -153,6 +153,42 @@
    "highlight": "#FFFFFF",
    "dark": "#000000",
    "source": "Corcoran black/white"
+  },
+  {
+   "key": "Elam Real Estate",
+   "match": "\\belam real estate",
+   "primary": "#B5282E",
+   "text": "#FFFFFF",
+   "highlight": "#D37E82",
+   "dark": "#B5282E",
+   "source": "Zillow business-card color shared by Elam Real Estate agents (#B5282E)"
+  },
+  {
+   "key": "Benchmark Realty",
+   "match": "bench\\w*ark",
+   "primary": "#4B626E",
+   "text": "#FFFFFF",
+   "highlight": "#93A1A8",
+   "dark": "#4B626E",
+   "source": "Zillow business-card color shared by Benchmark Realty agents (#4B626E)"
+  },
+  {
+   "key": "Bryan Realty Group",
+   "match": "bryan realty",
+   "primary": "#2A592D",
+   "text": "#FFFFFF",
+   "highlight": "#95AC96",
+   "dark": "#2A592D",
+   "source": "Zillow business-card color shared by Bryan Realty Group agents (#2A592D)"
+  },
+  {
+   "key": "Emmett Baird Realty",
+   "match": "emmett baird",
+   "primary": "#020066",
+   "text": "#FFFFFF",
+   "highlight": "#9A99C2",
+   "dark": "#020066",
+   "source": "Zillow business-card color shared by Emmett Baird Realty agents (#020066)"
   }
  ],
  "neutral": {
