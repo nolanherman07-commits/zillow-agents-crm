@@ -3,7 +3,7 @@
  "firms": [
   {
    "key": "Keller Williams",
-   "match": "keller\\s*williams|\\bkw\\b",
+   "match": "keller[\\s-]*williams|\\bkw\\b",
    "primary": "#B40101",
    "text": "#FFFFFF",
    "highlight": "#E8474C",
