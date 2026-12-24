@@ -147,6 +147,15 @@ async function show(a) {
   const img = fd.getElementById('hs');
   if (img && !img.complete) await new Promise(r => { img.onload = img.onerror = r; setTimeout(r, 8000); });
   await sleep(2600);
+  // keep a long "Call {First} · {phone}" button (and the photo above it) inside the card
+  const card = fd.querySelector('.cta-card'), btn = fd.querySelector('.cta-card .pill.solid');
+  if (card && btn) {
+    const W = fd.defaultView, cs = W.getComputedStyle(card);
+    const inner = card.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    let fs = parseFloat(W.getComputedStyle(btn).fontSize), n = 0;
+    while (btn.getBoundingClientRect().width > inner + 0.5 && n++ < 14) { fs *= 0.96; btn.style.fontSize = fs + 'px'; if (n > 3) btn.style.letterSpacing = '.03em'; }
+    if (n) await sleep(150);
+  }
   const k = fd.querySelector('.nav-logo'); const trunc = k && k.scrollWidth > k.clientWidth + 1;
   return { s, w: Math.round(1440 * s), h: Math.round(900 * s), imgOk: !!(img && img.naturalWidth), iw: img ? img.naturalWidth : 0, trunc };
 }
